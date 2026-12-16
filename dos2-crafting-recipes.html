@@ -5,16 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Crafting recipes · Divinity: Original Sin 2 Definitive Edition</title>
+  <script>
+    (() => {
+      const key = 'divinity-crafting-theme';
+      const browserTheme = matchMedia('(prefers-color-scheme: dark)');
+      let preference = 'system';
+      const applyTheme = () => {
+        document.documentElement.dataset.theme = preference === 'system'
+          ? (browserTheme.matches ? 'dark' : 'light')
+          : preference;
+      };
+      const restoreTheme = (value) => {
+        preference = value === 'light' || value === 'dark' ? value : 'system';
+        applyTheme();
+      };
+
+      try {
+        restoreTheme(localStorage.getItem(key));
+      } catch {
+        applyTheme();
+      }
+      browserTheme.addEventListener('change', applyTheme);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const control = document.getElementById('theme');
+        control.value = preference;
+        control.addEventListener('change', () => {
+          preference = control.value;
+          applyTheme();
+          try {
+            localStorage.setItem(key, preference);
+          } catch {
+            // The selected theme still applies for this page.
+          }
+        });
+        addEventListener('storage', (event) => {
+          if (event.key !== key) return;
+          restoreTheme(event.newValue);
+          control.value = preference;
+        });
+      });
+    })();
+  </script>
   <style>
     :root {
       font-family: system-ui, sans-serif;
-      background: #f3f0e7;
-      color: #241f19;
+      color-scheme: light;
+      background: var(--page);
+      color: var(--text);
+      --page: #f3f0e7;
+      --text: #241f19;
       --panel: #fffcf5;
       --line: #dfd8c7;
       --muted: #615b50;
       --accent: #463258;
       --gold: #795018;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #1d1923;
+      --text: #eee8de;
+      --panel: #2b2533;
+      --line: #51455d;
+      --muted: #bfb5a9;
+      --field: #ddd4c7;
+      --field-border: #82748d;
+      --input: #211b2a;
+      --link: #dbbaff;
+      --link-hover: #f0dcff;
+      --focus: #e8b96b;
+      --note: #e2d9cd;
+      --gold: #eac37c;
+      --star-text: #ddbd84;
+      --star-hover: #3c3326;
+      --star-saved: #4a391f;
+      --star-saved-text: #ffe099;
+      --accent: #e0c5f1;
+      --pack: #dab8ee;
     }
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; }
@@ -22,7 +89,7 @@
     button, input, select { font: inherit; }
     button, select { cursor: pointer; }
     [hidden] { display: none !important; }
-    :focus-visible { outline: 3px solid #683b91; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--focus, #683b91); outline-offset: 3px; }
     .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
     .masthead {
       background-color: #21192b;
@@ -42,7 +109,18 @@
     .edition { margin: 0; color: #e1ceaa; font-size: .88rem; }
     h1, h2, h3 { font-family: Georgia, serif; }
     h1 { margin: 5px 0 22px; font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 500; line-height: 1.08; }
+    .masthead-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     nav { display: flex; gap: 5px; }
+    #theme {
+      width: auto;
+      min-height: 34px;
+      padding: 4px;
+      border-color: #a99783;
+      background: #211d27;
+      color: #fff9e9;
+      color-scheme: dark;
+      font-size: .875rem;
+    }
     nav a {
       text-decoration: none;
       padding: 11px 15px 12px;
@@ -51,7 +129,7 @@
       font-weight: 600;
     }
     nav a:hover { background: #453957; }
-    nav a[aria-current="page"] { background: #f3f0e7; color: #262235; }
+    nav a[aria-current="page"] { background: var(--page); color: var(--text); }
     #favorite-count { display: inline-block; margin-left: 3px; font-size: .8rem; }
     main { min-height: 58vh; padding-block: 25px 40px; }
     .filters {
@@ -63,15 +141,15 @@
       border-radius: 10px;
       padding: 16px;
     }
-    .field { display: grid; gap: 6px; align-content: start; color: #38342b; font-size: .82rem; font-weight: 650; min-width: 0; }
+    .field { display: grid; gap: 6px; align-content: start; color: var(--field, #38342b); font-size: .82rem; font-weight: 650; min-width: 0; }
     input, select {
       min-width: 0;
       width: 100%;
       min-height: 44px;
-      border: 1px solid #a9a291;
+      border: 1px solid var(--field-border, #a9a291);
       border-radius: 6px;
-      background: #fff;
-      color: #241f19;
+      background: var(--input, #fff);
+      color: var(--text);
       padding: 8px 10px;
       font-size: 1rem;
       font-weight: 400;
@@ -15031,12 +15109,12 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
     .category { display: block; margin-top: 3px; color: var(--muted); font-size: .77rem; }
     .ingredients { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: .88rem; min-width: 0; }
     .ingredients .item { display: inline; overflow-wrap: anywhere; }
-    .component-link { color: #593784; text-decoration: underline; text-underline-offset: 3px; }
-    .component-link:hover { color: #35224d; }
+    .component-link { color: var(--link, #593784); text-decoration: underline; text-underline-offset: 3px; }
+    .component-link:hover { color: var(--link-hover, #35224d); }
     .plus { color: var(--gold); flex: none; font-weight: 700; }
     .metadata { font-size: .83rem; line-height: 1.36; }
-    .pack { display: inline-block; margin-right: 7px; color: #57366c; font-weight: 700; }
-    .notes { color: #3f392d; white-space: pre-line; }
+    .pack { display: inline-block; margin-right: 7px; color: var(--pack, #57366c); font-weight: 700; }
+    .notes { color: var(--note, #3f392d); white-space: pre-line; }
     .listed-value { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
     .listed-value .item-icon { width: 18px; height: 18px; }
     .star {
@@ -15044,15 +15122,15 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
       height: 44px;
       align-self: center;
       background: transparent;
-      color: #6c562c;
+      color: var(--star-text, #6c562c);
       border: 1px solid var(--line);
       border-radius: 7px;
       font-size: 1.4rem;
       line-height: 1;
     }
-    .star:hover { background: #f3ead6; }
-    .star[aria-pressed="true"] { border-color: #b48a43; background: #f9ecd2; color: #805512; }
-    .empty { margin: 0; padding: 26px 18px; text-align: center; border: 1px dashed #a9a291; border-radius: 8px; color: var(--muted); }
+    .star:hover { background: var(--star-hover, #f3ead6); }
+    .star[aria-pressed="true"] { border-color: #b48a43; background: var(--star-saved, #f9ecd2); color: var(--star-saved-text, #805512); }
+    .empty { margin: 0; padding: 26px 18px; text-align: center; border: 1px dashed var(--field-border, #a9a291); border-radius: 8px; color: var(--muted); }
     footer { border-top: 1px solid var(--line); padding-block: 20px 32px; }
     .reference p { margin: 12px 0 0; }
     @media (max-width: 800px) {
@@ -15067,7 +15145,7 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
       .wrap { width: calc(100% - 24px); }
       .masthead { padding-top: 24px; }
       nav { gap: 3px; }
-      nav a { padding-inline: 8px; }
+      nav a { padding-inline: 5px; font-size: .875rem; line-height: 22px; white-space: nowrap; }
       main { padding-top: 16px; }
       .filters { grid-template-columns: 1fr 1fr; padding: 12px; gap: 10px; }
       .filters .field:last-child { grid-column: 1 / -1; }
@@ -15079,7 +15157,9 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
     }
     @media (max-width: 350px) {
       nav { gap: 0; }
-      nav a { padding-inline: 4px; font-size: .8rem; line-height: 22px; white-space: nowrap; }
+      nav a { padding-inline: 3px; font-size: .8rem; }
+      nav a[href^="https:"] { font-size: .725rem; }
+      #theme { font-size: .75rem; }
       #favorite-count { margin-left: 0; font-size: .7rem; }
     }
   </style>
@@ -15089,12 +15169,19 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
     <div class="wrap">
       <p class="edition">Divinity: Original Sin 2 · Definitive Edition</p>
       <h1>Crafting recipes</h1>
-      <nav aria-label="Recipe pages">
-        <a id="recipes-link" href="#recipes">All recipes</a>
-        <a id="favorites-link" href="#favorites">Favorites <span id="favorite-count"></span></a>
-        <a href="https://dos2.wiki/wiki/Crafting">Wiki</a>
-        <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=1137514488">Steam guide</a>
-      </nav>
+      <div class="masthead-controls">
+        <nav aria-label="Recipe pages">
+          <a id="recipes-link" href="#recipes">All recipes</a>
+          <a id="favorites-link" href="#favorites">Favorites <span id="favorite-count"></span></a>
+          <a href="https://dos2.wiki/wiki/Crafting">Wiki</a>
+          <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=1137514488">Steam guide</a>
+        </nav>
+        <select id="theme" aria-label="Color theme" title="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
     </div>
   </header>
   <main class="wrap">

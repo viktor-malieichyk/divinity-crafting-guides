@@ -5,16 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Crafting recipes · Divinity: Original Sin Enhanced Edition</title>
+  <script>
+    (() => {
+      const key = 'divinity-crafting-theme';
+      const browserTheme = matchMedia('(prefers-color-scheme: dark)');
+      let preference = 'system';
+      const applyTheme = () => {
+        document.documentElement.dataset.theme = preference === 'system'
+          ? (browserTheme.matches ? 'dark' : 'light')
+          : preference;
+      };
+      const restoreTheme = (value) => {
+        preference = value === 'light' || value === 'dark' ? value : 'system';
+        applyTheme();
+      };
+
+      try {
+        restoreTheme(localStorage.getItem(key));
+      } catch {
+        applyTheme();
+      }
+      browserTheme.addEventListener('change', applyTheme);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const control = document.getElementById('theme');
+        control.value = preference;
+        control.addEventListener('change', () => {
+          preference = control.value;
+          applyTheme();
+          try {
+            localStorage.setItem(key, preference);
+          } catch {
+            // The selected theme still applies for this page.
+          }
+        });
+        addEventListener('storage', (event) => {
+          if (event.key !== key) return;
+          restoreTheme(event.newValue);
+          control.value = preference;
+        });
+      });
+    })();
+  </script>
   <style>
     :root {
       font-family: system-ui, sans-serif;
-      background: #f3f0e7;
-      color: #241f19;
+      color-scheme: light;
+      background: var(--page);
+      color: var(--text);
+      --page: #f3f0e7;
+      --text: #241f19;
       --panel: #fffcf5;
       --line: #dfd8c7;
       --muted: #615b50;
       --green: #254840;
       --gold: #795018;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #171d1b;
+      --text: #eee8de;
+      --panel: #242d29;
+      --line: #465640;
+      --muted: #bfb5a9;
+      --field: #ddd4c7;
+      --field-border: #6d8077;
+      --input: #1b2420;
+      --link: #9bdacb;
+      --link-hover: #d5f4ee;
+      --focus: #e8b96b;
+      --note: #e2d9cd;
+      --gold: #eac37c;
+      --star-text: #ddbd84;
+      --star-hover: #3c3326;
+      --star-saved: #4a391f;
+      --star-saved-text: #ffe099;
+      --green: #a8dccf;
+      --callout: #263730;
     }
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; }
@@ -22,7 +89,7 @@
     button, input, select { font: inherit; }
     button, select { cursor: pointer; }
     [hidden] { display: none !important; }
-    :focus-visible { outline: 3px solid #0d796b; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--focus, #0d796b); outline-offset: 3px; }
     .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
     .masthead {
       background-color: #152e29;
@@ -42,7 +109,18 @@
     .edition { margin: 0; color: #e1ceaa; font-size: .88rem; }
     h1, h2, h3 { font-family: Georgia, serif; }
     h1 { margin: 5px 0 22px; font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 500; line-height: 1.08; }
+    .masthead-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     nav { display: flex; gap: 5px; }
+    #theme {
+      width: auto;
+      min-height: 34px;
+      padding: 4px;
+      border-color: #a99783;
+      background: #211d27;
+      color: #fff9e9;
+      color-scheme: dark;
+      font-size: .875rem;
+    }
     nav a {
       text-decoration: none;
       padding: 11px 15px 12px;
@@ -51,7 +129,7 @@
       font-weight: 600;
     }
     nav a:hover { background: #33564b; }
-    nav a[aria-current="page"] { background: #f3f0e7; color: #152e29; }
+    nav a[aria-current="page"] { background: var(--page); color: var(--text); }
     #favorite-count { display: inline-block; margin-left: 3px; font-size: .8rem; }
     main { min-height: 58vh; padding-block: 25px 40px; }
     .filters {
@@ -63,15 +141,15 @@
       border-radius: 10px;
       padding: 16px;
     }
-    .field { display: grid; gap: 6px; align-content: start; color: #38342b; font-size: .82rem; font-weight: 650; min-width: 0; }
+    .field { display: grid; gap: 6px; align-content: start; color: var(--field, #38342b); font-size: .82rem; font-weight: 650; min-width: 0; }
     input, select {
       min-width: 0;
       width: 100%;
       min-height: 44px;
-      border: 1px solid #a9a291;
+      border: 1px solid var(--field-border, #a9a291);
       border-radius: 6px;
-      background: #fff;
-      color: #241f19;
+      background: var(--input, #fff);
+      color: var(--text);
       padding: 8px 10px;
       font-size: 1rem;
       font-weight: 400;
@@ -82,7 +160,7 @@
     #reset { border: 0; background: transparent; color: var(--green); text-decoration: underline; padding: 9px 4px; margin-left: auto; }
     .key, .reference { font-size: .88rem; color: var(--muted); }
     .key { margin: 0 0 14px; }
-    .category-note { padding: 10px 14px; border-left: 3px solid #ae874d; margin: 0 0 14px; background: #ebe4d2; font-size: .92rem; }
+    .category-note { padding: 10px 14px; border-left: 3px solid #ae874d; margin: 0 0 14px; background: var(--callout, #ebe4d2); font-size: .92rem; }
     .list { display: grid; gap: 8px; }
     .recipe {
       display: grid;
@@ -101,28 +179,28 @@
     .result h3 { margin: 0; color: var(--green); font-size: 1.09rem; line-height: 1.22; overflow-wrap: anywhere; }
     .category { display: block; margin-top: 3px; color: var(--muted); font-size: .77rem; }
     .ingredients { display: flex; align-items: center; gap: 8px; font-size: .88rem; min-width: 0; }
-    .component-link { color: #176457; text-decoration: underline; text-underline-offset: 3px; }
-    .component-link:hover { color: #0b4138; }
+    .component-link { color: var(--link, #176457); text-decoration: underline; text-underline-offset: 3px; }
+    .component-link:hover { color: var(--link-hover, #0b4138); }
     .component-option { display: block; }
     .plus { color: var(--gold); flex: none; font-weight: 700; }
     .metadata { font-size: .83rem; line-height: 1.36; }
     .skill { font-weight: 700; }
     .book { color: var(--muted); }
-    .notes { color: #3f392d; white-space: pre-line; }
+    .notes { color: var(--note, #3f392d); white-space: pre-line; }
     .star {
       width: 44px;
       height: 44px;
       align-self: center;
       background: transparent;
-      color: #6c562c;
+      color: var(--star-text, #6c562c);
       border: 1px solid var(--line);
       border-radius: 7px;
       font-size: 1.4rem;
       line-height: 1;
     }
-    .star:hover { background: #f3ead6; }
-    .star[aria-pressed="true"] { border-color: #b48a43; background: #f9ecd2; color: #805512; }
-    .empty { margin: 0; padding: 26px 18px; text-align: center; border: 1px dashed #a9a291; border-radius: 8px; color: var(--muted); }
+    .star:hover { background: var(--star-hover, #f3ead6); }
+    .star[aria-pressed="true"] { border-color: #b48a43; background: var(--star-saved, #f9ecd2); color: var(--star-saved-text, #805512); }
+    .empty { margin: 0; padding: 26px 18px; text-align: center; border: 1px dashed var(--field-border, #a9a291); border-radius: 8px; color: var(--muted); }
     footer { border-top: 1px solid var(--line); padding-block: 20px 32px; }
     .reference summary { cursor: pointer; width: fit-content; font-weight: 650; color: var(--green); }
     .reference dl { margin: 10px 0; }
@@ -156,10 +234,17 @@
     <div class="wrap">
       <p class="edition">Divinity: Original Sin · Enhanced Edition</p>
       <h1>Crafting recipes</h1>
-      <nav aria-label="Recipe pages">
-        <a id="recipes-link" href="#recipes">All recipes</a>
-        <a id="favorites-link" href="#favorites">Favorites <span id="favorite-count"></span></a>
-      </nav>
+      <div class="masthead-controls">
+        <nav aria-label="Recipe pages">
+          <a id="recipes-link" href="#recipes">All recipes</a>
+          <a id="favorites-link" href="#favorites">Favorites <span id="favorite-count"></span></a>
+        </nav>
+        <select id="theme" aria-label="Color theme" title="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
     </div>
   </header>
   <main class="wrap">
