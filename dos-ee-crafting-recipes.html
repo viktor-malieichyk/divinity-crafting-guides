@@ -28,21 +28,29 @@
       browserTheme.addEventListener('change', applyTheme);
 
       document.addEventListener('DOMContentLoaded', () => {
-        const control = document.getElementById('theme');
-        control.value = preference;
-        control.addEventListener('change', () => {
-          preference = control.value;
-          applyTheme();
-          try {
-            localStorage.setItem(key, preference);
-          } catch {
-            // The selected theme still applies for this page.
+        const buttons = document.querySelectorAll('.theme-switch button');
+        const updateButtons = () => {
+          for (const button of buttons) {
+            button.setAttribute('aria-pressed', String(button.value === preference));
           }
+        };
+        updateButtons();
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => {
+            preference = button.value;
+            applyTheme();
+            updateButtons();
+            try {
+              localStorage.setItem(key, preference);
+            } catch {
+              // The selected theme still applies for this page.
+            }
+          });
         });
         addEventListener('storage', (event) => {
           if (event.key !== key) return;
           restoreTheme(event.newValue);
-          control.value = preference;
+          updateButtons();
         });
       });
     })();
@@ -111,15 +119,24 @@
     h1 { margin: 5px 0 22px; font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 500; line-height: 1.08; }
     .masthead-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     nav { display: flex; gap: 5px; }
-    #theme {
-      width: auto;
+    .theme-switch { display: flex; flex: none; gap: 3px; }
+    .theme-switch button {
+      display: grid;
+      place-items: center;
+      min-width: 34px;
       min-height: 34px;
-      padding: 4px;
-      border-color: #a99783;
-      background: #211d27;
+      padding: 0 6px;
+      border: 1px solid rgb(255 249 233 / .38);
+      border-radius: 6px;
+      background: rgb(24 18 29 / .58);
       color: #fff9e9;
-      color-scheme: dark;
       font-size: .875rem;
+    }
+    .theme-switch button span { font-size: 1.2rem; line-height: 1; }
+    .theme-switch button:hover { background: rgb(255 249 233 / .18); }
+    .theme-switch button[aria-pressed="true"] {
+      border-color: #e8b96b;
+      background: rgb(255 249 233 / .28);
     }
     nav a {
       text-decoration: none;
@@ -218,6 +235,10 @@
     @media (max-width: 500px) {
       .wrap { width: calc(100% - 24px); }
       .masthead { padding-top: 24px; }
+      nav a { padding-inline: 8px; white-space: nowrap; }
+      .theme-switch { gap: 2px; }
+      .theme-switch button { min-width: 24px; padding-inline: 3px; font-size: .75rem; }
+      .theme-switch button span { font-size: 1rem; }
       main { padding-top: 16px; }
       .filters { grid-template-columns: 1fr 1fr; padding: 12px; gap: 10px; }
       .filters .field:last-child { grid-column: 1 / -1; }
@@ -239,11 +260,11 @@
           <a id="recipes-link" href="#recipes">All recipes</a>
           <a id="favorites-link" href="#favorites">Favorites <span id="favorite-count"></span></a>
         </nav>
-        <select id="theme" aria-label="Color theme" title="Color theme">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button type="button" value="dark" aria-label="Dark" aria-pressed="false" title="Dark"><span aria-hidden="true">☾</span></button>
+          <button type="button" value="light" aria-label="Light" aria-pressed="false" title="Light"><span aria-hidden="true">☼</span></button>
+          <button type="button" value="system" aria-pressed="true" title="Follow the browser preference">Auto</button>
+        </div>
       </div>
     </div>
   </header>

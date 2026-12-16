@@ -28,21 +28,29 @@
       browserTheme.addEventListener('change', applyTheme);
 
       document.addEventListener('DOMContentLoaded', () => {
-        const control = document.getElementById('theme');
-        control.value = preference;
-        control.addEventListener('change', () => {
-          preference = control.value;
-          applyTheme();
-          try {
-            localStorage.setItem(key, preference);
-          } catch {
-            // The selected theme still applies for this page.
+        const buttons = document.querySelectorAll('.theme-switch button');
+        const updateButtons = () => {
+          for (const button of buttons) {
+            button.setAttribute('aria-pressed', String(button.value === preference));
           }
+        };
+        updateButtons();
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => {
+            preference = button.value;
+            applyTheme();
+            updateButtons();
+            try {
+              localStorage.setItem(key, preference);
+            } catch {
+              // The selected theme still applies for this page.
+            }
+          });
         });
         addEventListener('storage', (event) => {
           if (event.key !== key) return;
           restoreTheme(event.newValue);
-          control.value = preference;
+          updateButtons();
         });
       });
     })();
@@ -111,15 +119,24 @@
     h1 { margin: 5px 0 22px; font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 500; line-height: 1.08; }
     .masthead-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     nav { display: flex; gap: 5px; }
-    #theme {
-      width: auto;
+    .theme-switch { display: flex; flex: none; gap: 3px; }
+    .theme-switch button {
+      display: grid;
+      place-items: center;
+      min-width: 34px;
       min-height: 34px;
-      padding: 4px;
-      border-color: #a99783;
-      background: #211d27;
+      padding: 0 6px;
+      border: 1px solid rgb(255 249 233 / .38);
+      border-radius: 6px;
+      background: rgb(24 18 29 / .58);
       color: #fff9e9;
-      color-scheme: dark;
       font-size: .875rem;
+    }
+    .theme-switch button span { font-size: 1.2rem; line-height: 1; }
+    .theme-switch button:hover { background: rgb(255 249 233 / .18); }
+    .theme-switch button[aria-pressed="true"] {
+      border-color: #e8b96b;
+      background: rgb(255 249 233 / .28);
     }
     nav a {
       text-decoration: none;
@@ -15141,11 +15158,16 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
       .metadata { grid-column: 1 / 3; grid-row: 2; }
       .star { grid-column: 3; grid-row: 1 / 3; }
     }
+    @media (max-width: 600px) {
+      nav { gap: 3px; }
+      nav a { padding-inline: 5px; font-size: .875rem; line-height: 22px; white-space: nowrap; }
+      .theme-switch { gap: 2px; }
+      .theme-switch button { min-width: 24px; padding-inline: 3px; font-size: .75rem; }
+      .theme-switch button span { font-size: 1rem; }
+    }
     @media (max-width: 500px) {
       .wrap { width: calc(100% - 24px); }
       .masthead { padding-top: 24px; }
-      nav { gap: 3px; }
-      nav a { padding-inline: 5px; font-size: .875rem; line-height: 22px; white-space: nowrap; }
       main { padding-top: 16px; }
       .filters { grid-template-columns: 1fr 1fr; padding: 12px; gap: 10px; }
       .filters .field:last-child { grid-column: 1 / -1; }
@@ -15155,12 +15177,10 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
       .metadata { grid-column: 1 / -1; grid-row: 3; }
       .star { grid-column: 2; grid-row: 1; }
     }
-    @media (max-width: 350px) {
-      nav { gap: 0; }
-      nav a { padding-inline: 3px; font-size: .8rem; }
-      nav a[href^="https:"] { font-size: .725rem; }
-      #theme { font-size: .75rem; }
-      #favorite-count { margin-left: 0; font-size: .7rem; }
+    @media (max-width: 440px) {
+      nav { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 3px; }
+      nav a[href^="https:"] { padding-block: 1px 6px; font-size: .8rem; }
+      .theme-switch { align-self: flex-start; margin-top: 5px; }
     }
   </style>
 </head>
@@ -15176,11 +15196,11 @@ bGTvqDqytptdS5U3h3gLvjefJTYF7JtjHen2Y/OIoebyRqVBOwZiTgAAAAA=");
           <a href="https://dos2.wiki/wiki/Crafting">Wiki</a>
           <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=1137514488">Steam guide</a>
         </nav>
-        <select id="theme" aria-label="Color theme" title="Color theme">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button type="button" value="dark" aria-label="Dark" aria-pressed="false" title="Dark"><span aria-hidden="true">☾</span></button>
+          <button type="button" value="light" aria-label="Light" aria-pressed="false" title="Light"><span aria-hidden="true">☼</span></button>
+          <button type="button" value="system" aria-pressed="true" title="Follow the browser preference">Auto</button>
+        </div>
       </div>
     </div>
   </header>
